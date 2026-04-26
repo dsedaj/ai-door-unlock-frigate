@@ -18,16 +18,19 @@ Optional: announce the unlock on Google Nest Mini during daytime.
 - Home Assistant
 - Frigate 0.17
 - MQTT / Mosquitto
-- Google Nest Mini, optional
+- Google Nest Mini (optional)
 
 ---
 
 ## Important first step
 
-Before configuring Frigate or Home Assistant, test the Dahua door unlock URL works.
+Before configuring Frigate or Home Assistant, test that the Dahua door unlock URL works.
 
 Open this in a browser:
+
+```
 http://USERNAME:PASSWORD@DOORBELL-IP-ADDRESS/cgi-bin/accessControl.cgi?action=openDoor&channel=1
+```
 
 If this does not unlock the door, nothing else will work.
 
@@ -38,52 +41,59 @@ If this does not unlock the door, nothing else will work.
 Enable face recognition:
 
 1. Open Frigate
-2. Go to Settings → Enrichments
-3. Enable Face Recognition
+2. Go to **Settings → Enrichments**
+3. Enable **Face Recognition**
 4. Upload face images
 5. Assign names to the faces
 
 These names are later used by Home Assistant through the Frigate sensor, for example:
+
+```
 sensor.doorbell_last_recognized_face
+```
+
+---
 
 ## How to find the correct min_area
 
 1. Open Frigate UI
 2. Enable debug view or bounding boxes
-3. Observe the "area" value when:
-   - person is far away (street)
-   - person is near the door
+3. Observe the `area` value when:
+   - a person is far away (street)
+   - a person is near the door
 
-Example observations:
+### Example observations
 
-- Far away: 10000 – 25000
-- Near door: 40000 – 80000
+- Far away: `10000 – 25000`
+- Near door: `40000 – 80000`
 
-Set:
+Set `min_area` slightly below the closest valid value.
 
-min_area slightly below the closest valid value.
-
-Example:
+### Example
 
 ```yaml
 min_area: 38000
+```
 
-## Leassons learned
+---
+
+## Lessons learned
 
 - Zones alone were not enough
 - Motion masks can interfere with detection behaviour
-- min_area was the most important filter
+- `min_area` was the most important filter
 - Object area can be used as a practical distance proxy
-- Home Assistant automations should include cooldown to remove repetive door opening while standing in front of the doorbell
+- Home Assistant automations should include a cooldown to prevent repeated door unlocking
 - Test the Dahua unlock URL before building the automation
+
+---
 
 ## Safety note
 
 Use carefully and consider additional safeguards:
 
-- limit known faces
-- add cooldown
-- use time restrictions
-- monitor logs
-- keep manual unlock options available
-```
+- Limit known faces
+- Add cooldown
+- Use time restrictions
+- Monitor logs
+- Keep manual unlock options available
