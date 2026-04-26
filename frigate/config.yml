@@ -1,0 +1,52 @@
+## Frigate Configuration
+
+# Why min_area matters The main problem was not only detecting a person. The problem was distinguishing between: someone walking on the street someone standing close to the doorbell. Frigate does not know real distance, but the detected object size helps: small area = person is farther away large area = person is closer to the camera. So min_area works as a practical distance filter.
+
+# objects:
+#   filters:
+#     person:
+#       min_area: 38000
+
+```yaml
+doorbell:
+  enabled: true
+
+  live:
+    streams:
+      main_stream: doorbell
+      sub_stream: doorbell_sub
+
+  ffmpeg:
+    inputs:
+      - path: rtsp://USERNAME:PASSWORD@DOORBELL-IP-ADDRESS:554/cam/realmonitor?channel=1&subtype=1
+        roles:
+          - detect
+
+      - path: rtsp://USERNAME:PASSWORD@DOORBELL-IP-ADDRESS:554/cam/realmonitor?channel=1&subtype=0
+        roles:
+          - record
+
+  detect:
+    enabled: true
+    fps: 3
+    width: 640
+    height: 480
+
+  objects:
+    track:
+      - person
+    filters:
+      person:
+        min_area: 38000 # Important for the doorbell camera
+
+  record:
+    enabled: true
+    continuous:
+      days: 0
+    motion:
+      days: 0
+    detections:
+      retain:
+        days: 3
+
+  motion: {}

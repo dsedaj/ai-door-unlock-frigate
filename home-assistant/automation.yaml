@@ -1,0 +1,79 @@
+# Home Assistant automation logic
+
+# The automation uses the Frigate face recognition sensor.
+
+# Example:
+
+# WHEN:
+#   Last recognized face changes to a known person
+
+# THEN:
+#   Wait 2 seconds
+#   Unlock the door using Dahua REST command
+#   Optional: set Google Nest Mini volume
+#   Optional: announce the detected person
+#   Wait 30 seconds as cooldown
+
+# The 2-second delay gives the system a small buffer before unlocking.
+
+# The final 30-second delay is used as a cooldown so the door does not unlock repeatedly.
+
+alias: Doorbell Alert
+description: ""
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.doorbell_last_recognized_face
+    to:
+      - Known Person # (Names from Frigate face detection)
+conditions: []
+actions:
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 2
+      milliseconds: 0
+  - action: rest_command.dahua_unlock # rest_command.yaml
+    metadata: {}
+    data: {}
+  - choose:
+      - conditions:
+          - condition: time
+            after: "07:00:00"
+            before: "21:00:00"
+            weekday:
+              - sat
+              - fri
+              - thu
+              - wed
+              - tue
+              - mon
+              - sun
+        sequence:
+          - action: media_player.volume_set
+            target:
+              entity_id: media_player.bedroom_speaker
+            data:
+              volume_level: 0.3
+          - action: tts.speak
+            metadata: {}
+            target:
+              entity_id: tts.google_translate_en_com
+            data:
+              cache: true
+              media_player_entity_id: media_player.bedroom_speaker
+              message: >-
+                Door unlocked for {{ states('sensor.zile_last_recognized_face')
+                }}
+          - action: notify.mobile_app_ha
+            metadata: {}
+            data:
+              message: >-
+                Door unlocked for {{ states('sensor.doorbell_last_recognized_face')
+                }}
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 30
+      milliseconds: 0
+mode: single

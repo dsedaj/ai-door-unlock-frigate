@@ -1,0 +1,14 @@
+## Add this to your Home Assistant configuration.yaml:
+
+# After adding it:
+# Check Home Assistant configuration
+# Restart Home Assistant
+# Test the action from Developer Tools → Actions
+
+rest_command:
+  dahua_unlock:
+    url: "http://DOORBELL-IP-ADDRESS/cgi-bin/accessControl.cgi?action=openDoor&channel=1"
+    method: GET
+    authentication: digest
+    username: "USERNAME"
+    password: "PASSWORD"
