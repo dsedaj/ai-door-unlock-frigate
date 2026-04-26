@@ -46,6 +46,28 @@ Enable face recognition:
 These names are later used by Home Assistant through the Frigate sensor, for example:
 sensor.doorbell_last_recognized_face
 
+## How to find the correct min_area
+
+1. Open Frigate UI
+2. Enable debug view or bounding boxes
+3. Observe the "area" value when:
+   - person is far away (street)
+   - person is near the door
+
+Example observations:
+
+- Far away: 10000 – 25000
+- Near door: 40000 – 80000
+
+Set:
+
+min_area slightly below the closest valid value.
+
+Example:
+
+```yaml
+min_area: 38000
+
 ## Leassons learned
 
 - Zones alone were not enough
@@ -64,3 +86,4 @@ Use carefully and consider additional safeguards:
 - use time restrictions
 - monitor logs
 - keep manual unlock options available
+```
